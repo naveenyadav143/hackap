@@ -1,0 +1,121 @@
+{% extends 'core/base.html' %}
+{% load static i18n %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Welcome Section -->
+    <div class="text-center mb-5" data-aos="fade-down">
+        <h1 class="display-5 text-success fw-bold">{% trans "Welcome to Farmer Portal" %}</h1>
+        <p class="lead mt-3">{% trans "Manage your households and account entries with ease." %}</p>
+        <a href="{% url 'households' %}" class="btn btn-outline-success mt-3 px-4 py-2">{% trans "View Households" %}</a>
+        <a href="{% url 'account_entries' %}" class="btn btn-outline-primary mt-3 px-4 py-2">{% trans "Manage Account Entries" %}</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row text-center mb-5" data-aos="fade-up">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 bg-success text-white">
+                <h5>{% trans "Total Income" %}</h5>
+                <h3>₹{{ income_total }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 bg-danger text-white">
+                <h5>{% trans "Total Expense" %}</h5>
+                <h3>₹{{ expense_total }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 bg-primary text-white">
+                <h5>{% trans "Net Balance" %}</h5>
+                <h3>₹{{ net_balance }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Income vs Expense Pie Chart -->
+    <div class="col-md-6 mx-auto mb-5" data-aos="fade-up">
+        <div class="card shadow-sm p-4">
+            <h4 class="text-center mb-4">{% trans "Income vs Expense" %}</h4>
+            <canvas id="incomeExpenseChart" width="400" height="400"></canvas>
+        </div>
+    </div>
+
+    <!-- Latest Account Entries -->
+    <div class="row mb-5" data-aos="fade-up">
+        <div class="col-md-10 mx-auto">
+            <div class="card shadow-sm p-4">
+                <h4 class="text-center mb-4">{% trans "Latest 5 Account Entries" %}</h4>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-success">
+                            <tr>
+                                <th>{% trans "ID" %}</th>
+                                <th>{% trans "Household" %}</th>
+                                <th>{% trans "Type" %}</th>
+                                <th>{% trans "Category" %}</th>
+                                <th>{% trans "Amount" %}</th>
+                                <th>{% trans "Date" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in latest_entries %}
+                            <tr>
+                                <td>{{ e.id }}</td>
+                                <td>{{ e.household.name }}</td>
+                                <td>{{ e.type|title }}</td>
+                                <td>{{ e.category }}</td>
+                                <td>₹{{ e.amount }}</td>
+                                <td>{{ e.date }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">{% trans "No entries found." %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+                data: [{{ income_total }}, {{ expense_total }}],
+                backgroundColor: ['#28a745', '#dc3545'],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '50%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, padding: 15 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a,b)=>a+b,0);
+                            const percent = ((context.raw/total)*100).toFixed(1);
+                            return context.label + ': ₹' + context.raw.toLocaleString() + ' (' + percent + '%)';
+                        }
+                    }
+                }
+            },
+            animation: { animateRotate:true, animateScale:true }
+        }
+    });
+</script>
+{% endblock %}

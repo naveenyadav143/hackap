@@ -1,0 +1,161 @@
+{% extends 'core/base.html' %}
+{% load static i18n %}
+
+{% block content %}
+<h2 class="mb-4 text-center">{% trans "Households Management" %}</h2>
+
+<!-- Add Household Form -->
+<div class="card mb-4 p-3 mx-auto" style="max-width:600px;">
+    <h5>{% trans "Add New Household" %}</h5>
+    <form id="addHouseholdForm" class="d-flex gap-2">
+        <input type="text" class="form-control" id="householdName" placeholder="{% trans 'Household Name' %}" required>
+        <button type="button" id="voiceBtn" class="btn btn-secondary">🎤 Voice</button>
+        <button type="submit" class="btn btn-success">{% trans "Add" %}</button>
+    </form>
+</div>
+
+<!-- Households Table -->
+<div class="card p-3">
+    <h5>{% trans "All Households" %}</h5>
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>{% trans "ID" %}</th>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Actions" %}</th>
+            </tr>
+        </thead>
+        <tbody id="householdTable"></tbody>
+    </table>
+</div>
+
+<script>
+// ---------------- CSRF Helper ----------------
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+// ---------------- API URLs ----------------
+const apiListCreate = "{% url 'households_api' %}";
+const apiDetail = (id) => `/households/${id}/`;
+
+// ---------------- Fetch & Render Households ----------------
+async function fetchHouseholds() {
+    const res = await fetch(apiListCreate);
+    if (!res.ok) return alert("{% trans 'Failed to fetch households' %}");
+    const data = await res.json();
+    const table = document.getElementById('householdTable');
+    table.innerHTML = '';
+    if (data.length === 0) {
+        table.innerHTML = `<tr><td colspan="3">{% trans 'No households found.' %}</td></tr>`;
+    }
+    data.forEach(h => {
+        table.innerHTML += `
+        <tr>
+            <td>${h.id}</td>
+            <td><input type="text" value="${h.name}" id="name-${h.id}" class="form-control"></td>
+            <td>
+                <button class="btn btn-danger btn-sm" onclick="deleteHousehold(${h.id})">{% trans 'Delete' %}</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// ---------------- Add Household ----------------
+document.getElementById('addHouseholdForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('householdName').value.trim();
+    if (!name) return alert("{% trans 'Enter a valid household name' %}");
+
+    const formData = new FormData();
+    formData.append('name', name);
+
+    const res = await fetch(apiListCreate, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken },
+        body: formData
+    });
+
+    if(res.ok){
+        document.getElementById('householdName').value = '';
+        fetchHouseholds();
+    } else {
+        const error = await res.json();
+        alert(error.message || "{% trans 'Failed to add household' %}");
+    }
+});
+
+// ---------------- Update Household ----------------
+async function updateHousehold(id) {
+    const name = document.getElementById(`name-${id}`).value.trim();
+    if (!name) return alert("{% trans 'Enter a valid name' %}");
+
+    const formData = new FormData();
+    formData.append('name', name);
+
+    const res = await fetch(apiDetail(id), {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken },
+        body: formData
+    });
+
+    if(res.ok) fetchHouseholds();
+    else {
+        const error = await res.json();
+        alert(error.message || "{% trans 'Failed to update household' %}");
+    }
+}
+
+// ---------------- Delete Household ----------------
+async function deleteHousehold(id) {
+    if (!confirm("{% trans 'Are you sure you want to delete this household?' %}")) return;
+
+    const res = await fetch(apiDetail(id), {
+        method: 'DELETE',
+        headers: { 'X-CSRFToken': csrftoken }
+    });
+
+    if(res.ok) fetchHouseholds();
+    else {
+        const error = await res.json();
+        alert(error.message || "{% trans 'Failed to delete household' %}");
+    }
+}
+
+// ---------------- Voice Input ----------------
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'te-IN'; // Telugu; use 'en-US' for English
+    recognition.interimResults = false;
+
+    document.getElementById('voiceBtn').addEventListener('click', () => recognition.start());
+
+    recognition.addEventListener('result', (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('householdName').value = transcript;
+    });
+
+    recognition.addEventListener('end', () => recognition.stop());
+} else {
+    const voiceBtn = document.getElementById('voiceBtn');
+    voiceBtn.disabled = true;
+    voiceBtn.innerText = '🎤 N/A';
+}
+
+// ---------------- Initial Fetch ----------------
+fetchHouseholds();
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+
+{% block content %}
+<h2 class="mb-4 text-center">{% trans "Account Entries Management" %}</h2>
+
+<!-- Add Account Entry Form -->
+<div class="card mb-4 p-3 mx-auto" style="max-width:800px;">
+    <h5>{% trans "Add New Entry" %}</h5>
+    <form method="post" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-3">
+            <select name="household" class="form-select" required>
+                <option value="">{% trans "Select Household" %}</option>
+                {% for h in households %}
+                    <option value="{{ h.id }}">{{ h.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="type" class="form-select" required>
+                <option value="">{% trans "Select Type" %}</option>
+                <option value="income">{% trans "Income" %}</option>
+                <option value="expense">{% trans "Expense" %}</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex">
+            <input type="text" name="category" id="entryCategory" class="form-control me-2" placeholder="{% trans 'Category' %}" required>
+            <button type="button" id="voiceCategoryBtn" class="btn btn-secondary">🎤</button>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="amount" class="form-control" placeholder="{% trans 'Amount' %}" step="0.01" required>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="date" class="form-control" required>
+        </div>
+        <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-success">{% trans "Add Entry" %}</button>
+        </div>
+    </form>
+</div>
+
+<!-- Entries Table -->
+<div class="card p-3">
+    <h5>{% trans "All Account Entries" %}</h5>
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>{% trans "ID" %}</th>
+                <th>{% trans "Household" %}</th>
+                <th>{% trans "Type" %}</th>
+                <th>{% trans "Category" %}</th>
+                <th>{% trans "Amount" %}</th>
+                <th>{% trans "Date" %}</th>
+                <th>{% trans "Created By" %}</th>
+                <th>{% trans "Synced" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in entries %}
+            <tr>
+                <td>{{ e.id }}</td>
+                <td>{{ e.household.name }}</td>
+                <td>{{ e.type }}</td>
+                <td>{{ e.category }}</td>
+                <td>{{ e.amount }}</td>
+                <td>{{ e.date }}</td>
+                <td>{{ e.created_by.username }}</td>
+                <td>{{ e.synced }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">{% trans "No entries found." %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+  // ---------------- Voice Input for Category ----------------
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'te-IN'; // Telugu
+      recognition.interimResults = false;
+
+      document.getElementById('voiceCategoryBtn').addEventListener('click', () => recognition.start());
+
+      recognition.addEventListener('result', (event) => {
+          const transcript = event.results[0][0].transcript;
+          document.getElementById('entryCategory').value = transcript;
+      });
+
+      recognition.addEventListener('end', () => recognition.stop());
+  } else {
+      const voiceBtn = document.getElementById('voiceCategoryBtn');
+      voiceBtn.disabled = true;
+      voiceBtn.innerText = '🎤 N/A';
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+.navbar {
+  background: linear-gradient(90deg, #2e7d32, #66bb6a);
+}
+
+.btn-success {
+  border-radius: 12px;
+  transition: transform 0.2s;
+}
+
+.btn-success:hover {
+  transform: scale(1.05);
+}
+
+.table-success {
+  background-color: #e8f5e9;
+}

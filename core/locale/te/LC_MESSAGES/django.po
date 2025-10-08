@@ -1,0 +1,105 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Your Name
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Farmer Portal 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-07 12:00+0000\n"
+"PO-Revision-Date: 2025-10-07 12:00+0000\n"
+"Last-Translator: Your Name <email@example.com>\n"
+"Language-Team: Telugu\n"
+"Language: te\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: templates/core/home.html:6
+msgid "Welcome to Farmer Portal"
+msgstr "రైతు పోర్టల్‌కు స్వాగతం"
+
+#: templates/core/home.html:7
+msgid "Manage your households and account entries with ease."
+msgstr "మీ కుటుంబాలు మరియు ఖాతా నమోదు‌లను సులభంగా నిర్వహించండి."
+
+#: templates/core/home.html:8
+msgid "View Households"
+msgstr "కుటుంబాలను చూడండి"
+
+#: templates/core/home.html:9
+msgid "Manage Account Entries"
+msgstr "ఖాతా నమోదు‌లను నిర్వహించండి"
+
+#: templates/core/home.html:14
+msgid "Track Households"
+msgstr "కుటుంబాలను ట్రాక్ చేయండి"
+
+#: templates/core/home.html:15
+msgid "View and manage all farmer families registered in the system."
+msgstr "సిస్టమ్‌లో నమోదు అయిన అన్ని రైతు కుటుంబాలను చూడండి మరియు నిర్వహించండి."
+
+#: templates/core/home.html:18
+msgid "Manage Accounts"
+msgstr "ఖాతాలను నిర్వహించండి"
+
+#: templates/core/home.html:19
+msgid "Record daily financial entries and track spending habits easily."
+msgstr "ప్రతిరోజు ఆర్థిక నమోదు‌లను నమోదు చేసి, ఖర్చుల అలవాట్లను సులభంగా ట్రాక్ చేయండి."
+
+#: templates/core/households.html:6
+msgid "Households Management"
+msgstr "కుటుంబాల నిర్వహణ"
+
+#: templates/core/households.html:9
+msgid "Add New Household"
+msgstr "కొత్త కుటుంబాన్ని జోడించండి"
+
+#: templates/core/households.html:30
+msgid "All Households"
+msgstr "అన్ని కుటుంబాలు"
+
+#: templates/core/account_entries.html:6
+msgid "Account Entries Management"
+msgstr "ఖాతా నమోదు‌ల నిర్వహణ"
+
+#: templates/core/account_entries.html:9
+msgid "Add New Entry"
+msgstr "కొత్త నమోదు జోడించండి"
+
+#: templates/core/account_entries.html:32
+msgid "All Account Entries"
+msgstr "అన్ని ఖాతా నమోదు‌లు"
+
+#: templates/core/account_entries.html:36
+msgid "Select Household"
+msgstr "కుటుంబాన్ని ఎంచుకోండి"
+
+#: templates/core/account_entries.html:40
+msgid "Select Type"
+msgstr "రకాన్ని ఎంచుకోండి"
+
+#: templates/core/account_entries.html:41
+msgid "Income"
+msgstr "ఆదాయం"
+
+#: templates/core/account_entries.html:42
+msgid "Expense"
+msgstr "ఖర్చు"
+
+#: templates/core/account_entries.html:45
+msgid "Category (Food, Farming...)"
+msgstr "వర్గం (ఆహారం, వ్యవసాయం...)"
+
+#: templates/core/account_entries.html:49
+msgid "Amount"
+msgstr "మొత్తం"
+
+#: templates/core/account_entries.html:53
+msgid "Date"
+msgstr "తేదీ"
+
+#: templates/core/account_entries.html:56
+msgid "Actions"
+msgstr "చర్యలు"
